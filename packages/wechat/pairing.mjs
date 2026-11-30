@@ -3,7 +3,15 @@ import { randomBytes } from 'node:crypto';
 /** One-computer development pairing. No public multi-tenant registration yet. */
 export class Pairing {
   #pending; #openId; #now; #lastChange = 0;
-  constructor({ now = Date.now } = {}) { this.#now = now; }
+  constructor({ now = Date.now, state } = {}) {
+    this.#now = now;
+    if (state) {
+      this.#pending = state.pending ? { ...state.pending } : undefined;
+      this.#openId = state.openId ?? undefined;
+      this.#lastChange = state.lastChange;
+    }
+  }
+  snapshot() { return { pending: this.#pending ? { ...this.#pending } : null, openId: this.#openId ?? null, lastChange: this.#lastChange }; }
   begin() {
     this.#pending = { scene: randomBytes(24).toString('hex'), expiresAt: this.#now() + 300_000 };
     return { ...this.#pending };
